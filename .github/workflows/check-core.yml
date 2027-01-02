@@ -1,0 +1,13 @@
+name: check-core
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run agent-core self-check
+        run: bash scripts/check-core.sh

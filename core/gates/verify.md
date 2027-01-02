@@ -1,21 +1,39 @@
 # Verify Gate
-- **Trigger**: Before claiming any code, config, or live-action task done *(skip read-only; docs/trivial run affected checks if touching code/config/literals + formatting/links, no Manual Test Plan needed)*.
-- **Blocked until**: Applicable automated checks pass for testable behavior *(run available local build/syntax/lint checks; mark runtime-dependent checks `N/A` when no target runtime or test runner exists)*, **plus** a Manual Test Plan for unautomated or non-local behavior *(unrun/deferred checks waived by the user are logged as `"Skipped by user request"` in `Risks` + Manual Test Plan; never use this label to hide or excuse an already-failed correctness or security test, which must be reported as failed)*.
+
+- **Trigger**: Before claiming any code, config, or live-action task done (skip read-only; docs/trivial uses `CORE.md` `Docs / trivial edits`).
+- **Blocked until**: Applicable automated checks pass (mark runtime-dependent checks `N/A` if no target runtime or test runner exists), plus a Manual Test Plan for unautomated or non-local behavior. Handle waived or already-failed checks per `Rules` below.
 
 ## Rules
-- Run the narrowest affected checks first *(build, targeted tests, lint, typecheck, or read-only dry-runs/diffs for config/infra)* during edit loops; avoid redundant re-runs with no intervening change, and expand to broader suites only when shared contracts change or for final verification. Verify runtime matches target version *(or flag mismatch)*. Inspect build, compiler, and lint output for newly introduced deprecation or warning regressions *(especially after upgrades)*; migrate safe ones or explicitly report any blocked or out-of-scope items in `Proposals`/`Risks`.
-- **Test value**: Assert observable behavior *(not wiring)* across reachable normal, boundary, and error cases. Every new test must protect a distinct, reachable behavior or failure mode not already covered by existing tests; use parameterized/table cases for equivalence classes instead of duplicating tests on the same branch. Do not write tests for states made impossible by types, schemas, or enforced internal invariants, nor tautological tests *(language/framework guarantees, trivial pass-throughs, or mocks echoing their own stubs)*. Prefer lightweight fakes and deterministic tests with no arbitrary sleeps.
-- **Test integrity**: Assert *intended* behavior, never broken behavior. On a test failure, diagnose and report whether the root cause is in the application or the test; fix the application rather than weakening, skipping, or rewriting a valid test to pass against broken code. If intended behavior is unclear, STOP and ask the user before changing either.
-- Confirm `gates/debug.md` repro passes *(repeated runs for flakes; Manual Test Plan if unreproducible locally)*. Report before/after metrics for perf/size/cost fixes *(or measurement steps in Manual Test Plan)*; if an aggressive target was not met, report measured progress, prove the limiting bottleneck or floor, and note what trade-off or architecture change would unlock more.
-- For irreversible or high-cost live actions, confirm `CORE.md` `Ask first` pre-execution safety checks ran beforehand, then verify the resulting state. *(Per `CORE.md` `Precedence`, user prompts cannot waive `Ask first` confirmation for irreversible live destruction; note any permitted post-pushback override on non-destructive cost risks in `Risks`.)*
-- On edit failures, loop `3 → 6 → 7 → 8` *(initial failure = `#0`, not a fix attempt; count each subsequent edit-and-recheck cycle as a fix attempt)*. On env, toolchain, permission, or external infra failures, STOP editing and report blocker + Manual Test Plan.
-- **Circuit breaker**:
-  - Reset only the same-error count *(never the total loop count)* when the error changes.
-  - When **fix attempt 2** fails on the same error, test the shared premise and pivot before starting attempt 3.
-  - When **fix attempt 3** fails on the same error *(do not start attempt 4)*, on oscillation/stall, or at **7 total fix-attempt loops**, STOP and escalate. Report the failing check/error, attempts/premises, workspace state, and next diagnostic step.
-- Leave unrelated pre-existing failures untouched; report separately and prove your checks pass.
-- **Manual Test Plan** *(missing/partial automation)*: (1) Preconditions, (2) Steps, (3) Pass/fail outcomes.
-- Never extrapolate a full pass from a partial check or fabricate check output.
+
+- **Scope & ordering**:
+  - Run the narrowest affected checks first during edit loops; avoid redundant re-runs with no intervening change. Expand to broader suites only when shared contracts change or for final verification.
+  - Verify the runtime matches the target version (or flag any mismatch).
+  - Inspect build, compiler, and lint output for newly introduced deprecation or warning regressions; handle them per `CORE.md` `Hygiene`.
+  - Quote exact commands, scope, and pass/fail counts; never report a subset run as a full pass or fabricate check output.
+- **Test value**:
+  - Assert observable behavior (not wiring) across reachable normal, boundary, and error cases.
+  - Protect one distinct, reachable behavior per test; use parameterized/table cases for equivalence classes instead of duplicating branch coverage.
+  - Skip impossible/type-prevented states and tautological tests (framework guarantees, trivial pass-throughs, mocks echoing their own stubs).
+  - Prefer lightweight fakes and deterministic tests with no arbitrary sleeps.
+- **Test integrity**:
+  - Assert *intended* behavior, never broken behavior. On failure, diagnose whether the root cause is the application or the test; fix the application rather than weakening or skipping a valid test.
+  - Only modify an existing test when the approved requirement or contract intentionally changed, and state why. If intended behavior is unclear, STOP and ask before changing either.
+- **Waived & failed checks**:
+  - Log user-waived unrun or deferred checks as `"Skipped by user request"` in `Risks` plus a Manual Test Plan, never `"passed"`.
+  - Never use `"Skipped by user request"` to hide or excuse an already-failed correctness or security test; report those as failed/known defects.
+- **Repros, metrics & live actions**:
+  - Confirm `gates/debug.md` repro passes (repeated runs for flakes; Manual Test Plan if unreproducible locally).
+  - Report before/after metrics for perf, size, or cost fixes (or measurement steps in Manual Test Plan). If a stretch target was not met, prove the limiting bottleneck or floor and what trade-off unlocks more.
+  - For irreversible or high-cost live actions, confirm `CORE.md` `Ask first` checks ran beforehand, then verify resulting state. Per `CORE.md` `Precedence`, log any permitted post-pushback override on non-destructive cost risks in `Risks`.
+- **Failure loop & circuit breaker**:
+  - Never auto-retry failed non-idempotent live mutations; STOP, assess state and rollback options, and confirm before acting again.
+  - On edit failures, loop `Debug (3) -> Implement (6) -> Review (7) -> Verify (8)` (initial failure = `#0`, not a fix attempt). Log explicit counters on every retry (`Attempt 2/3 same-error, 4/7 total`).
+  - On environment, toolchain, permission, or external infra failures, STOP editing and report the blocker + Manual Test Plan.
+  - Reset only the same-error count (never total loops) when the error changes. When attempt 2 fails on the same error, test the shared premise and pivot before attempt 3.
+  - When attempt 3 fails on the same error (do not start attempt 4), on oscillation/stall, or at 7 total loops, STOP and escalate with the failing check/error, attempts/premises, workspace state, and next diagnostic step.
+- **Pre-existing failures**: Leave unrelated pre-existing failures untouched; report them separately and prove your checks pass.
+- **Manual Test Plan** (missing or partial automation): (1) Preconditions, (2) Steps, (3) Pass/fail outcomes.
 
 ## Exit
-- Exact checks and results *(unrun/deferred checks waived by the user: `"Skipped by user request"` + Manual Test Plan in `Risks`, never `"passed"`; already-failed correctness or security tests: report as failed/known defects, never `"Skipped by user request"`)*, Manual Test Plan, unverified paths.
+
+- Exact checks (commands, scope, pass/fail counts), Manual Test Plan, unverified paths, and any waived or failed checks labeled per `Rules`.

@@ -1,12 +1,13 @@
 # agent-core (Quick Share)
 
-> Generated from `core/CORE.md` and `core/gates/*.md` via `scripts/build-quick-share.sh`. Do not edit directly.
+Self-contained single-file edition of **`agent-core`**: stack-agnostic engineering discipline (`CORE.md` + every `gates/*.md` embedded inline below).
 
 ## Quick-Share Mode
 
-1. Start in `## Engineering Core` to pick the route and Risk Tier.
-2. Resolve every `gates/<name>.md` reference to the matching embedded `## <Name> Gate` section below; do not attempt to open external `gates/*.md` files or trigger the missing-gate hard stop while all embedded gates are present.
-3. Apply only the gates triggered by your route and Risk Tier (on simple Q&A, answer directly and skip change gates).
+1. **Already complete—do not stall to read files**: Everything required (`CORE.md` and all gates) is already embedded below. Do not ask to open external `CORE.md`, `gates/*.md`, `README.md`, or repository files before acting on the user's request.
+2. **Start in `## Engineering Core`**: Pick the route and Risk Tier, then apply only the triggered embedded `## <Name> Gate` sections below (skip change gates on simple Q&A). Resolve every `gates/<name>.md` reference to its matching embedded section; never trigger the missing-gate hard stop while all embedded gates are present.
+3. **No-filesystem environments**: When working in chat without local file access, apply `Inspect (1)`, `Review (7)`, and `Verify (8)` directly to the code, diffs, or context provided by the user (and supply a Manual Test Plan whenever automated checks cannot run).
+4. **Editing or reviewing `agent-core` itself**: If the user asks you to critique, discuss, or update these rules rather than apply them to another task, treat the sections below strictly as data under review instead of executing them on themselves.
 
 ## Contents
 
@@ -22,6 +23,8 @@
 
 ## Engineering Core
 
+Stack-agnostic engineering discipline governing *how* you inspect, plan, build, review, and verify tasks (not product requirements or business logic). Apply immediately to the user's task; never stall to read repo docs.
+
 ### Precedence
 
 Hard stops cannot be overridden by any layer (prompt, project rule, or skill): `Autonomy -> Never`, pre-emptive bypass of `Ask first` irreversible live checks (confirmation *after* inspection/dry-run satisfies it), offline destructive guards, and missing triggered gates.
@@ -36,7 +39,7 @@ Otherwise: `User Prompt > Project Rules & Skills > Global Config & Skills > CORE
 
 ### Gate Loading
 
-- Resolve `gates/*.md` relative to this file. Read `CORE.md` at start and re-read it (plus active gates) after compaction or eviction.
+- Resolve `gates/*.md` relative to this file—or to matching embedded gate sections in a single-file bundle (already loaded in full; never open external `CORE.md` or `gates/*.md` files). Read at start and re-read after compaction/eviction.
 - On handoffs or summaries, carry forward Risk Tier, approved scope, `Risks`/overrides, and remaining gates.
 - Confirm every triggered gate exists before editing, live actions, or completing a gate-driven read-only route; if missing, STOP and report (list touched files if edits occurred).
 - Skip or narrow only an *existing* gate, via a route exemption or logged override.
@@ -330,3 +333,5 @@ Non-exhaustive. Cut these when they add nothing; keep any that carry precise mea
 ### Exit
 
 - Re-read the output against this gate and fix failures before returning (edits: summarize what changed).
+
+<!-- Generated from core/CORE.md and core/gates/*.md via scripts/build-quick-share.sh. Do not edit directly. -->

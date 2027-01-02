@@ -21,14 +21,14 @@
 | Deployment, read-only snapshot, and `info/exclude` behavior | `adapters/sync.ps1` and `adapters/sync.sh` |
 | Downstream starter template & bootstrap line | `adapters/AGENTS.md.tpl` |
 | Adoption, Quick Share usage, Setup, and Updating docs | `README.md` |
-| Maintainer policy, anti-drift workflow, and self-checks | `AGENTS.md`, `maint/AUDIT.md`, `scripts/check-core.sh` |
+| Maintainer policy, anti-drift workflow, and self-checks | `AGENTS.md`, `maint/AUDIT.md`, `scripts/check-core.sh`, `.githooks/pre-commit` |
 
 ## Change-Impact Matrix
 
 | If you touch... | Also check / update |
 | :--- | :--- |
-| `core/CORE.md` or `core/gates/*.md` | Verify SSOT (no duplicate prose), verify low-cost + frontier clarity, run `scripts/build-quick-share.sh`, run `scripts/check-core.sh` |
-| Add, rename, or remove a gate | Update `CORE.md` Gate Trigger table, `scripts/build-quick-share.sh` gate list, `README.md` Structure, and `scripts/check-core.sh` |
+| `core/CORE.md`, `core/gates/*.md`, or `scripts/build-quick-share.sh` | Verify SSOT (no duplicate prose), verify low-cost + frontier clarity, run `scripts/build-quick-share.sh`, run `scripts/check-core.sh` |
+| Add, rename, or remove a gate | Update `CORE.md` Gate Trigger table, run `scripts/build-quick-share.sh`, update `README.md` Structure, and run `scripts/check-core.sh` |
 | `adapters/sync.ps1` or `adapters/sync.sh` | Mirror the change in the sibling deployer, run `scripts/check-core.sh`, and run temp-dir smoke tests on both |
 | `adapters/AGENTS.md.tpl` bootstrap line | Sync `README.md` Setup Step 3 and `scripts/check-core.sh` `EXPECTED_BOOTSTRAP` |
 | Precedence, Pipeline routes, Risk Tiers, `Autonomy`, or gate triggers | Run fresh-context blind simulations across low-cost and frontier models |

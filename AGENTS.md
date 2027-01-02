@@ -17,7 +17,8 @@ Every principle and behavior has one canonical owner listed in `maint/AUDIT.md`.
 ## Audit & Edit Workflow
 
 - Follow `maint/AUDIT.md` for all audits, refactors, and self-edits.
-- After any `core/` edit, regenerate `QUICK_SHARE.md` via `bash scripts/build-quick-share.sh`.
+- After any `core/` or `scripts/build-quick-share.sh` edit, regenerate `QUICK_SHARE.md` via `bash scripts/build-quick-share.sh`.
 - Run `bash scripts/check-core.sh` and validate `adapters/sync.ps1` before committing.
+- Optional local guard: enable `.githooks/pre-commit` once per clone via `git config core.hooksPath .githooks` to run `scripts/check-core.sh` and block stale `QUICK_SHARE.md` commits.
 - Keep temporary audit bundles and smoke-test directories outside the repo (for example, `$env:TEMP`) or ignored via `.gitignore`.
 - Keep all repository text files on Unix `LF` line endings and `UTF-8` (no BOM).

@@ -80,6 +80,7 @@ agent-core/
 ├── scripts/
 │   ├── build-quick-share.sh # Deterministic QUICK_SHARE.md generator (export-ignored)
 │   └── check-core.sh        # Self-check & lint script (export-ignored)
+├── .githooks/               # Opt-in pre-commit hook running check-core.sh (export-ignored)
 └── .github/                 # CI running check-core.sh (export-ignored)
 ```
 

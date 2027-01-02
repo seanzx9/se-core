@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+REPO_ROOT="$(git rev-parse --show-toplevel)"
+
+bash "$REPO_ROOT/scripts/check-core.sh"
+
+if ! git -C "$REPO_ROOT" diff --cached --quiet -- core/ scripts/build-quick-share.sh; then
+    if ! git -C "$REPO_ROOT" diff --quiet -- QUICK_SHARE.md; then
+        echo "FAIL: QUICK_SHARE.md has unstaged changes while core/ or build-quick-share.sh is staged. Run 'git add QUICK_SHARE.md' before committing." >&2
+        exit 1
+    fi
+fi

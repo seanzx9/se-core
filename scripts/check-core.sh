@@ -50,6 +50,7 @@ for f in \
     "README.md" \
     "QUICK_SHARE.md" \
     "scripts/build-quick-share.sh" \
+    ".githooks/pre-commit" \
     "AGENTS.md" \
     "maint/AUDIT.md"; do
     [[ -s "$REPO_ROOT/$f" ]] || fail "Missing or empty required file: $f"
@@ -75,11 +76,53 @@ EXPECTED_BOOTSTRAP='Before taking any action, and again after context compaction
 grep -qF "$EXPECTED_BOOTSTRAP" "$REPO_ROOT/adapters/AGENTS.md.tpl" || fail "AGENTS.md.tpl missing expected bootstrap line"
 grep -qF "$EXPECTED_BOOTSTRAP" "$REPO_ROOT/README.md" || fail "README.md missing expected bootstrap line"
 
-# 4. QUICK_SHARE.md deterministic freshness check
+# 4. QUICK_SHARE.md deterministic freshness & structural integrity checks
 bash "$REPO_ROOT/scripts/build-quick-share.sh" --check >/dev/null || fail "QUICK_SHARE.md is stale (run scripts/build-quick-share.sh)"
 
+slugify() {
+    printf '%s' "$1" \
+        | tr '[:upper:]' '[:lower:]' \
+        | tr -d '`()./:' \
+        | sed -E 's/[^a-z0-9 -]+//g; s/ +/-/g; s/^-+//; s/-+$//'
+}
+
+if [[ -f "$REPO_ROOT/QUICK_SHARE.md" ]]; then
+    while IFS= read -r gate; do
+        gate_esc="${gate//./\\.}"
+        if ! grep -qE "^## .*\(\`${gate_esc}\`\)$" "$REPO_ROOT/QUICK_SHARE.md"; then
+            fail "QUICK_SHARE.md missing embedded heading for $gate"
+        fi
+    done < <(grep -oE 'gates/[a-z0-9_-]+\.md' "$REPO_ROOT/core/CORE.md" | sort -u)
+
+    qs_heading_slugs="$(
+        awk '
+            /^[[:space:]]*```/ { in_fence = !in_fence; next }
+            !in_fence && /^##[[:space:]]+/ { sub(/^##[[:space:]]+/, ""); sub(/\r$/, ""); print }
+        ' "$REPO_ROOT/QUICK_SHARE.md" \
+        | while IFS= read -r h; do
+            slugify "$h"
+            printf '\n'
+        done
+    )"
+    while IFS= read -r anchor; do
+        [[ -n "$anchor" ]] || continue
+        if ! printf '%s\n' "$qs_heading_slugs" | grep -qxF "$anchor"; then
+            fail "QUICK_SHARE.md TOC anchor '#$anchor' does not match any '## ' heading"
+        fi
+    done < <(awk '
+        /^## Contents[[:space:]]*$/ { in_toc = 1; next }
+        in_toc && /^---[[:space:]]*$/ { in_toc = 0 }
+        in_toc && /^- \[.*\]\(#[^)]+\)$/ {
+            line = $0
+            sub(/^.*\(#/, "", line)
+            sub(/\)$/, "", line)
+            print line
+        }
+    ' "$REPO_ROOT/QUICK_SHARE.md")
+fi
+
 # 5. Syntax and deployer parity markers
-for sh_file in "adapters/sync.sh" "scripts/build-quick-share.sh" "scripts/check-core.sh"; do
+for sh_file in "adapters/sync.sh" "scripts/build-quick-share.sh" "scripts/check-core.sh" ".githooks/pre-commit"; do
     bash -n "$REPO_ROOT/$sh_file" || fail "$sh_file failed bash -n syntax check"
 done
 
@@ -107,7 +150,7 @@ done
 if [[ -f "$REPO_ROOT/AGENTS.md" ]] && grep -qF 'read and follow `.agent-core/CORE.md`' "$REPO_ROOT/AGENTS.md"; then
     fail "Repo-root AGENTS.md must not load .agent-core/CORE.md as live law"
 fi
-for ignore_rule in "maint export-ignore" "scripts export-ignore" "AGENTS.md export-ignore" ".github export-ignore"; do
+for ignore_rule in "maint export-ignore" "scripts export-ignore" "AGENTS.md export-ignore" ".github export-ignore" ".githooks export-ignore"; do
     grep -qF "$ignore_rule" "$REPO_ROOT/.gitattributes" || fail ".gitattributes missing '$ignore_rule'"
 done
 if grep -qF 'maint/' "$REPO_ROOT/adapters/sync.sh" || grep -qF 'maint/' "$REPO_ROOT/adapters/sync.ps1"; then
@@ -139,7 +182,7 @@ for rel in "${ALL_FILES[@]}"; do
     esac
 
     case "$rel" in
-        *.md|*.sh|*.ps1|*.tpl|*.yml|.gitattributes|.gitignore)
+        *.md|*.sh|*.ps1|*.tpl|*.yml|.gitattributes|.gitignore|.githooks/*)
             full="$REPO_ROOT/$rel"
             # Check UTF-8 BOM
             bom_hex="$(head -c 3 "$full" | od -An -tx1 | tr -d ' \n')"

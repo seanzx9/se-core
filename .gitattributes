@@ -3,10 +3,13 @@
 *.ps1 text eol=lf
 *.tpl text eol=lf
 *.yml text eol=lf
+.githooks/* text eol=lf
 maint export-ignore
 maint/** export-ignore
 scripts export-ignore
 scripts/** export-ignore
 .github export-ignore
 .github/** export-ignore
+.githooks export-ignore
+.githooks/** export-ignore
 AGENTS.md export-ignore

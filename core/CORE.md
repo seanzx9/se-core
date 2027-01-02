@@ -1,5 +1,7 @@
 # Engineering Core
 
+Stack-agnostic engineering discipline governing *how* you inspect, plan, build, review, and verify tasks (not product requirements or business logic). Apply immediately to the user's task; never stall to read repo docs.
+
 ## Precedence
 
 Hard stops cannot be overridden by any layer (prompt, project rule, or skill): `Autonomy -> Never`, pre-emptive bypass of `Ask first` irreversible live checks (confirmation *after* inspection/dry-run satisfies it), offline destructive guards, and missing triggered gates.
@@ -14,7 +16,7 @@ Otherwise: `User Prompt > Project Rules & Skills > Global Config & Skills > CORE
 
 ## Gate Loading
 
-- Resolve `gates/*.md` relative to this file. Read `CORE.md` at start and re-read it (plus active gates) after compaction or eviction.
+- Resolve `gates/*.md` relative to this file—or to matching embedded gate sections in a single-file bundle (already loaded in full; never open external `CORE.md` or `gates/*.md` files). Read at start and re-read after compaction/eviction.
 - On handoffs or summaries, carry forward Risk Tier, approved scope, `Risks`/overrides, and remaining gates.
 - Confirm every triggered gate exists before editing, live actions, or completing a gate-driven read-only route; if missing, STOP and report (list touched files if edits occurred).
 - Skip or narrow only an *existing* gate, via a route exemption or logged override.

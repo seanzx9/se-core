@@ -43,10 +43,21 @@ Skills define *how* to run a tool or domain workflow; `agent-core` enforces engi
 
 ### Global Config
 
-Keep global rules project-overridable, and never paste `CORE.md` inline (copies go stale and break relative `gates/*.md` paths). Point at `core/CORE.md` (never the repo root or `maint/`):
+Keep global rules project-overridable in plain Markdown. Never paste `CORE.md` inline or use unconditional harness file-includes (`@path`, `@[label](path)`) in a global config—copies go stale, and both patterns break relative `gates/*.md` resolution, collide with opt-out repos, risk version skew with per-project `.agent-core/`, and lock your config to one tool. Point at `core/CORE.md` (never the repo root or `maint/`):
 
 - **Per-project deployment** (teams, CI, sandboxed agents): Deploy `.agent-core/` into each repo via `sync.ps1` / `sync.sh`. Make any global fallback conditional if you also open unmanaged repos.
 - **Single local checkout** (personal fallback): Point your global config at `<path-to-agent-core>/core/CORE.md`.
+
+Recommended global fallback snippet (works across platforms and model tiers):
+
+```markdown
+Before taking any action, and again after context compaction or whenever its full text is no longer in context:
+
+1. If the workspace `AGENTS.md` explicitly opts out of loading `CORE.md` (for example, inside the `agent-core` repository), follow that workspace rule and skip loading `CORE.md`.
+2. Otherwise, if `.agent-core/CORE.md` exists in the workspace, read and follow `.agent-core/CORE.md`.
+3. Otherwise, read and follow `<path-to-agent-core>/core/CORE.md` (if missing, STOP and tell the user).
+4. Always resolve `gates/*.md` relative to whichever `CORE.md` file you loaded.
+```
 
 ### Subagents, Worktrees & Compaction
 

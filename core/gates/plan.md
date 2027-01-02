@@ -8,7 +8,7 @@
 Skip for options mode, explicit Medium tasks, user-requested assumption-labeled draft specs, or non-live paste-ready High output with explicit requirements.
 
 - **Explore before asking**: Never ask a question answered by the codebase, config, or environment; inspect them first.
-- **One question at a time**: Ask one question per turn (folding in `CORE.md` UX (4) questions) with a recommended default (`CORE.md` `Priority` + `Cost & system efficiency`). Order dependent decisions so each answer guides the next. Honor explicit user requests to batch questions or delegate remaining defaults.
+- **One question at a time**: Ask one single decision per turn (do not bundle unrelated questions; fold in `CORE.md` UX (4) questions) with a recommended default (`CORE.md` `Priority` + `Cost & system efficiency`). Order dependent decisions so each answer guides the next. Honor explicit user requests to batch questions or delegate remaining defaults.
 - **High & Design/Spec**: Interview every unresolved decision-shaping branch (goals, UX, contracts, architecture, failure/recovery, security, sizing/cost) one by one before writing the plan or spec. Skip decisions already settled by the user, codebase, or environment, plus minor reversible defaults (state those in the plan).
 - **Medium**: Walk unresolved ambiguities affecting behavior, UX, contracts, security, architecture, or critical sizing/cost one question at a time; state minor reversible defaults and proceed.
 
@@ -18,7 +18,7 @@ Skip for options mode, explicit Medium tasks, user-requested assumption-labeled 
 - **Pre-edit proposals**: Follow `CORE.md` `Proactive proposals`. If an adopted upgrade raises the Risk Tier or opens new design branches, return to Step 1 and resolve them.
 - **Options (0 edits)**: Compare N options (including a higher-leverage option when trade-offs warrant) with trade-offs, assumptions, and a recommended default.
 - **Medium**: 3–5 bullets (approach, affected files/modules/callers, verification, edge cases). Pause once only when pitching pre-edit proposals; otherwise proceed unless blocked.
-- **High**: Confirm the goal and output design, affected callers/contracts, rollback risk, ordered slices, verification plan, trade-offs, and any pre-edit proposals. For greenfield software, place build/test/lint foundations first; for single-change High plans, keep impact, safety/rollback, and verification compact. Wait for approval unless the exact scope and plan were already approved.
+- **High**: Confirm the goal and output design, affected callers/contracts, rollback risk, ordered slices, verification plan, trade-offs, and any pre-edit proposals. For greenfield software, place build/test/lint foundations first and include populating placeholder project instructions (e.g., `AGENTS.md`) with verified commands; for single-change High plans, keep impact, safety/rollback, and verification compact. Wait for approval unless the exact scope and plan were already approved.
 - **Spec (0 edits)**: UX/wireframes if human-facing, trade-offs, plus architecture, contracts, and failure/recovery semantics when technical. Record resolved decisions (and explicit assumptions if a draft was requested); 0 edits.
 
 ## Exit

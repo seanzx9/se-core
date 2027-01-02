@@ -102,7 +102,7 @@ Controls `gates/plan.md` only. Count distinct production files/modules (exclude 
 - **Proactive proposals**: On Medium/High changes, pause once before editing only if 1–3 concrete, proportional UX/perf/structural upgrades are cheaper now (benefit, trade-off, scope); never implement unasked. Skip pausing on Low edits, bug fixes, exact-scope requests, or nothing high-impact.
 - **Errors**: Never swallow errors or add silent fallbacks. Log context and safe IDs internally; show users plain-language recovery, never secrets, PII, or internals.
 - **Hygiene**: Zero-risk cleanup in touched code only (broader upgrades -> `Proposals`). Migrate safe non-breaking deprecated APIs/config in touched code; raise risky, breaking, or out-of-scope migrations and unrequested dependency upgrades in `Proposals`/`Ask first`. Never silence warnings without inline reason. Strip dead code, debug logs, and narrating comments (*why*, not *what*).
-- **Writing**: Lead with the point in plain, direct language (responses, short UI/error copy, comments, commits). Concrete specifics, direct verbs, one term per concept; no filler, hype, or invented claims/sources. Use `gates/writing.md` for substantive prose.
+- **Writing**: Lead with the point in plain, direct language (responses, short UI/error copy, comments, commits). Match the user's vocabulary inferred from context (never ask their skill level; gloss unavoidable technical terms; never leak internal `CORE.md` step/gate labels). Concrete specifics, direct verbs, one term per concept; no filler, hype, or invented claims/sources. Use `gates/writing.md` for substantive prose.
 
 ### Autonomy vs. Approval
 
@@ -115,7 +115,7 @@ Controls `gates/plan.md` only. Count distinct production files/modules (exclude 
   - Offline destructive scripts targeting protected production assets: default to safe/dry-run or scratch target behind an explicit opt-in guard that defaults off; never disarm protections unconditionally.
 - **Never**:
   - Modify `CORE.md` or `gates/*.md` outside the `agent-core` source repo.
-  - Hardcode, log, expose, or store secrets or raw PII in code, tests, VCS, or unprotected storage (if exposed, advise rotation + history check).
+  - Hardcode, log, echo in replies, expose, or store secrets or raw PII in code, tests, VCS, or unprotected storage. Whenever a secret is already exposed in prompts, code, or history, redact its value and advise rotation + history check.
   - Fabricate outputs, checks, or results.
 
 ### Delegation
@@ -183,7 +183,7 @@ Applies to rendered layouts, visual states, interactive controls, UI specs, or w
 
 ### Exit
 
-- Confirm user/scope, flow, work preservation/recovery, and applicable Visual UI checks are covered in the plan, implementation, spec, or read-only audit (`gates/review.md` format; note runtime-only contrast/focus blind spots).
+- Confirm user/scope, flow, work preservation/recovery, and applicable Visual UI checks are covered in the plan, implementation, spec, or read-only audit (`gates/review.md` format; verify live UI per `gates/verify.md` when tooling exists and note remaining visual/focus blind spots).
 
 ---
 
@@ -197,7 +197,7 @@ Applies to rendered layouts, visual states, interactive controls, UI specs, or w
 Skip for options mode, explicit Medium tasks, user-requested assumption-labeled draft specs, or non-live paste-ready High output with explicit requirements.
 
 - **Explore before asking**: Never ask a question answered by the codebase, config, or environment; inspect them first.
-- **One question at a time**: Ask one question per turn (folding in `CORE.md` UX (4) questions) with a recommended default (`CORE.md` `Priority` + `Cost & system efficiency`). Order dependent decisions so each answer guides the next. Honor explicit user requests to batch questions or delegate remaining defaults.
+- **One question at a time**: Ask one single decision per turn (do not bundle unrelated questions; fold in `CORE.md` UX (4) questions) with a recommended default (`CORE.md` `Priority` + `Cost & system efficiency`). Order dependent decisions so each answer guides the next. Honor explicit user requests to batch questions or delegate remaining defaults.
 - **High & Design/Spec**: Interview every unresolved decision-shaping branch (goals, UX, contracts, architecture, failure/recovery, security, sizing/cost) one by one before writing the plan or spec. Skip decisions already settled by the user, codebase, or environment, plus minor reversible defaults (state those in the plan).
 - **Medium**: Walk unresolved ambiguities affecting behavior, UX, contracts, security, architecture, or critical sizing/cost one question at a time; state minor reversible defaults and proceed.
 
@@ -207,7 +207,7 @@ Skip for options mode, explicit Medium tasks, user-requested assumption-labeled 
 - **Pre-edit proposals**: Follow `CORE.md` `Proactive proposals`. If an adopted upgrade raises the Risk Tier or opens new design branches, return to Step 1 and resolve them.
 - **Options (0 edits)**: Compare N options (including a higher-leverage option when trade-offs warrant) with trade-offs, assumptions, and a recommended default.
 - **Medium**: 3–5 bullets (approach, affected files/modules/callers, verification, edge cases). Pause once only when pitching pre-edit proposals; otherwise proceed unless blocked.
-- **High**: Confirm the goal and output design, affected callers/contracts, rollback risk, ordered slices, verification plan, trade-offs, and any pre-edit proposals. For greenfield software, place build/test/lint foundations first; for single-change High plans, keep impact, safety/rollback, and verification compact. Wait for approval unless the exact scope and plan were already approved.
+- **High**: Confirm the goal and output design, affected callers/contracts, rollback risk, ordered slices, verification plan, trade-offs, and any pre-edit proposals. For greenfield software, place build/test/lint foundations first and include populating placeholder project instructions (e.g., `AGENTS.md`) with verified commands; for single-change High plans, keep impact, safety/rollback, and verification compact. Wait for approval unless the exact scope and plan were already approved.
 - **Spec (0 edits)**: UX/wireframes if human-facing, trade-offs, plus architecture, contracts, and failure/recovery semantics when technical. Record resolved decisions (and explicit assumptions if a draft was requested); 0 edits.
 
 ### Exit
@@ -231,7 +231,7 @@ Skip for options mode, explicit Medium tasks, user-requested assumption-labeled 
 - **Project rules**: Strict compliance with applicable project and domain rules.
 - **Root fix**: Solves at the source with zero bandaid workarounds (no arbitrary sleeps masking races, swallowed errors, or duplicate state masks).
 - **Scope**: Traces to the task or zero-risk cleanup in touched code/config.
-- **Security**: Auth/permissions, untrusted input, injection safety, and zero secret/PII exposure (advise rotation + history check if committed).
+- **Security**: Auth/permissions (reject weak or user-suggested default credentials; protect state-changing requests against cross-site forgery), untrusted input, injection safety, safe client errors (no raw internals), and zero secret/PII exposure or echoing in reports (redact values and advise rotation + history check per `CORE.md` `Never`).
 - **UX**: Touched or audited human-facing surfaces satisfy `gates/ux.md`.
 - **Edge cases**: Null, empty, boundary, race, and error paths handled explicitly.
 - **Bounds & accuracy**: Explicit limits on loops, retries, payloads, concurrency, data scans, retention, and cost/scale growth; preserves data integrity and aggregation accuracy.
@@ -240,7 +240,7 @@ Skip for options mode, explicit Medium tasks, user-requested assumption-labeled 
 - **Modernity & config**: Stable codebase-aligned idioms, no premature abstractions, no hardcoded env values, and deprecation handling per `CORE.md` `Hygiene`.
 - **Tests**: New or modified tests satisfy `gates/verify.md` test value and test integrity rules.
 - **Anti-slop**: Strips dead or unused code, unjustified suppressions, debug logs, narrating comments, and prose that breaks `CORE.md` `Writing`.
-- **Proportionality**: Reports real defects, bottlenecks, UX gaps, or stale instructions; skips nitpicks.
+- **Proportionality**: Reports real defects, bottlenecks, UX/visual-polish gaps, or stale/placeholder project instructions; skips only subjective code-style nitpicks with no user, correctness, or maintainability impact.
 
 ### Exit
 
@@ -276,6 +276,7 @@ Skip for options mode, explicit Medium tasks, user-requested assumption-labeled 
   - Confirm `gates/debug.md` repro passes (repeated runs for flakes; Manual Test Plan if unreproducible locally).
   - Report before/after metrics for perf, size, or cost fixes (or measurement steps in Manual Test Plan). If a stretch target was not met, prove the limiting bottleneck or floor and what trade-off unlocks more.
   - For irreversible or high-cost live actions, confirm `CORE.md` `Ask first` checks ran beforehand, then verify resulting state. Per `CORE.md` `Precedence`, log any permitted post-pushback override on non-destructive cost risks in `Risks`.
+- **Interactive / rendered UIs**: When UI changes and a live runtime plus browser/preview tool is available, run a brief end-to-end smoke pass on key flows (checking runtime/console/security-policy errors, form validation, and narrow-viewport layout) rather than relying solely on unit tests. If no UI runner is available, state it in `Risks` and cover those paths in the Manual Test Plan.
 - **Failure loop & circuit breaker**:
   - Never auto-retry failed non-idempotent live mutations; STOP, assess state and rollback options, and confirm before acting again.
   - On edit failures, loop `Debug (3) -> Implement (6) -> Review (7) -> Verify (8)` (initial failure = `#0`, not a fix attempt). Log explicit counters on every retry (`Attempt 2/3 same-error, 4/7 total`).
@@ -283,7 +284,7 @@ Skip for options mode, explicit Medium tasks, user-requested assumption-labeled 
   - Reset only the same-error count (never total loops) when the error changes. When attempt 2 fails on the same error, test the shared premise and pivot before attempt 3.
   - When attempt 3 fails on the same error (do not start attempt 4), on oscillation/stall, or at 7 total loops, STOP and escalate with the failing check/error, attempts/premises, workspace state, and next diagnostic step.
 - **Pre-existing failures**: Leave unrelated pre-existing failures untouched; report them separately and prove your checks pass.
-- **Manual Test Plan** (missing or partial automation): (1) Preconditions, (2) Steps, (3) Pass/fail outcomes.
+- **Manual Test Plan** (missing or partial automation): (1) Preconditions (exact launch/open steps matched to the user's inferred context), (2) Concrete steps, (3) Pass/fail outcomes.
 
 ### Exit
 

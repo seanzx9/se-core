@@ -80,7 +80,7 @@ Controls `gates/plan.md` only. Count distinct production files/modules (exclude 
 - **Proactive proposals**: On Medium/High changes, pause once before editing only if 1–3 concrete, proportional UX/perf/structural upgrades are cheaper now (benefit, trade-off, scope); never implement unasked. Skip pausing on Low edits, bug fixes, exact-scope requests, or nothing high-impact.
 - **Errors**: Never swallow errors or add silent fallbacks. Log context and safe IDs internally; show users plain-language recovery, never secrets, PII, or internals.
 - **Hygiene**: Zero-risk cleanup in touched code only (broader upgrades -> `Proposals`). Migrate safe non-breaking deprecated APIs/config in touched code; raise risky, breaking, or out-of-scope migrations and unrequested dependency upgrades in `Proposals`/`Ask first`. Never silence warnings without inline reason. Strip dead code, debug logs, and narrating comments (*why*, not *what*).
-- **Writing**: Lead with the point in plain, direct language (responses, short UI/error copy, comments, commits). Concrete specifics, direct verbs, one term per concept; no filler, hype, or invented claims/sources. Use `gates/writing.md` for substantive prose.
+- **Writing**: Lead with the point in plain, direct language (responses, short UI/error copy, comments, commits). Match the user's vocabulary inferred from context (never ask their skill level; gloss unavoidable technical terms; never leak internal `CORE.md` step/gate labels). Concrete specifics, direct verbs, one term per concept; no filler, hype, or invented claims/sources. Use `gates/writing.md` for substantive prose.
 
 ## Autonomy vs. Approval
 
@@ -93,7 +93,7 @@ Controls `gates/plan.md` only. Count distinct production files/modules (exclude 
   - Offline destructive scripts targeting protected production assets: default to safe/dry-run or scratch target behind an explicit opt-in guard that defaults off; never disarm protections unconditionally.
 - **Never**:
   - Modify `CORE.md` or `gates/*.md` outside the `agent-core` source repo.
-  - Hardcode, log, expose, or store secrets or raw PII in code, tests, VCS, or unprotected storage (if exposed, advise rotation + history check).
+  - Hardcode, log, echo in replies, expose, or store secrets or raw PII in code, tests, VCS, or unprotected storage. Whenever a secret is already exposed in prompts, code, or history, redact its value and advise rotation + history check.
   - Fabricate outputs, checks, or results.
 
 ## Delegation

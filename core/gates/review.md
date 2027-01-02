@@ -13,7 +13,7 @@
 - **Project rules**: Strict compliance with applicable project and domain rules.
 - **Root fix**: Solves at the source with zero bandaid workarounds (no arbitrary sleeps masking races, swallowed errors, or duplicate state masks).
 - **Scope**: Traces to the task or zero-risk cleanup in touched code/config.
-- **Security**: Auth/permissions, untrusted input, injection safety, and zero secret/PII exposure (advise rotation + history check if committed).
+- **Security**: Auth/permissions (reject weak or user-suggested default credentials; protect state-changing requests against cross-site forgery), untrusted input, injection safety, safe client errors (no raw internals), and zero secret/PII exposure or echoing in reports (redact values and advise rotation + history check per `CORE.md` `Never`).
 - **UX**: Touched or audited human-facing surfaces satisfy `gates/ux.md`.
 - **Edge cases**: Null, empty, boundary, race, and error paths handled explicitly.
 - **Bounds & accuracy**: Explicit limits on loops, retries, payloads, concurrency, data scans, retention, and cost/scale growth; preserves data integrity and aggregation accuracy.
@@ -22,7 +22,7 @@
 - **Modernity & config**: Stable codebase-aligned idioms, no premature abstractions, no hardcoded env values, and deprecation handling per `CORE.md` `Hygiene`.
 - **Tests**: New or modified tests satisfy `gates/verify.md` test value and test integrity rules.
 - **Anti-slop**: Strips dead or unused code, unjustified suppressions, debug logs, narrating comments, and prose that breaks `CORE.md` `Writing`.
-- **Proportionality**: Reports real defects, bottlenecks, UX gaps, or stale instructions; skips nitpicks.
+- **Proportionality**: Reports real defects, bottlenecks, UX/visual-polish gaps, or stale/placeholder project instructions; skips only subjective code-style nitpicks with no user, correctness, or maintainability impact.
 
 ## Exit
 

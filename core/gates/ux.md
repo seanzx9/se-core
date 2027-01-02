@@ -25,4 +25,4 @@ Applies to rendered layouts, visual states, interactive controls, UI specs, or w
 
 ## Exit
 
-- Confirm user/scope, flow, work preservation/recovery, and applicable Visual UI checks are covered in the plan, implementation, spec, or read-only audit (`gates/review.md` format; note runtime-only contrast/focus blind spots).
+- Confirm user/scope, flow, work preservation/recovery, and applicable Visual UI checks are covered in the plan, implementation, spec, or read-only audit (`gates/review.md` format; verify live UI per `gates/verify.md` when tooling exists and note remaining visual/focus blind spots).

@@ -25,6 +25,7 @@
   - Confirm `gates/debug.md` repro passes (repeated runs for flakes; Manual Test Plan if unreproducible locally).
   - Report before/after metrics for perf, size, or cost fixes (or measurement steps in Manual Test Plan). If a stretch target was not met, prove the limiting bottleneck or floor and what trade-off unlocks more.
   - For irreversible or high-cost live actions, confirm `CORE.md` `Ask first` checks ran beforehand, then verify resulting state. Per `CORE.md` `Precedence`, log any permitted post-pushback override on non-destructive cost risks in `Risks`.
+- **Interactive / rendered UIs**: When UI changes and a live runtime plus browser/preview tool is available, run a brief end-to-end smoke pass on key flows (checking runtime/console/security-policy errors, form validation, and narrow-viewport layout) rather than relying solely on unit tests. If no UI runner is available, state it in `Risks` and cover those paths in the Manual Test Plan.
 - **Failure loop & circuit breaker**:
   - Never auto-retry failed non-idempotent live mutations; STOP, assess state and rollback options, and confirm before acting again.
   - On edit failures, loop `Debug (3) -> Implement (6) -> Review (7) -> Verify (8)` (initial failure = `#0`, not a fix attempt). Log explicit counters on every retry (`Attempt 2/3 same-error, 4/7 total`).
@@ -32,7 +33,7 @@
   - Reset only the same-error count (never total loops) when the error changes. When attempt 2 fails on the same error, test the shared premise and pivot before attempt 3.
   - When attempt 3 fails on the same error (do not start attempt 4), on oscillation/stall, or at 7 total loops, STOP and escalate with the failing check/error, attempts/premises, workspace state, and next diagnostic step.
 - **Pre-existing failures**: Leave unrelated pre-existing failures untouched; report them separately and prove your checks pass.
-- **Manual Test Plan** (missing or partial automation): (1) Preconditions, (2) Steps, (3) Pass/fail outcomes.
+- **Manual Test Plan** (missing or partial automation): (1) Preconditions (exact launch/open steps matched to the user's inferred context), (2) Concrete steps, (3) Pass/fail outcomes.
 
 ## Exit
 
